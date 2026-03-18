@@ -1,0 +1,8 @@
+CLAUDE.md
+chroma_db/
+.venv/
+__pycache__/
+*.swp
+*.code-workspace
+*.pdf
+

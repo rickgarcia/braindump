@@ -1,0 +1,13 @@
+pymupdf
+langchain
+langchain-community
+chromadb
+crewai
+crewai-tools
+ollama
+fastapi
+uvicorn
+pyyaml
+python-multipart
+langchain-text-splitters
+litellm

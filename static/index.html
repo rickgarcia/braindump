@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>arxiv-rag</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; margin-bottom: 1.5rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    input { flex: 1; padding: 0.5rem 0.75rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 0.5rem 1.25rem; font-size: 1rem; border: none; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #answer { white-space: pre-wrap; line-height: 1.6; margin-bottom: 1rem; }
+    #sources { list-style: none; }
+    #sources li { padding: 0.25rem 0; color: #555; font-size: 0.9rem; }
+    .spinner { display: none; margin: 1rem 0; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>arxiv-rag</h1>
+  <form id="form">
+    <input id="question" type="text" placeholder="Ask a question about your papers..." autofocus />
+    <button type="submit">Ask</button>
+  </form>
+  <div class="spinner" id="spinner">Searching papers...</div>
+  <div id="answer"></div>
+  <ul id="sources"></ul>
+
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('question');
+    const spinner = document.getElementById('spinner');
+    const answerEl = document.getElementById('answer');
+    const sourcesEl = document.getElementById('sources');
+    const btn = form.querySelector('button');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      answerEl.textContent = '';
+      sourcesEl.innerHTML = '';
+
+      try {
+        const res = await fetch('/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json();
+        answerEl.textContent = data.answer;
+
+        if (data.sources && data.sources.length) {
+          data.sources.forEach((s) => {
+            const li = document.createElement('li');
+            li.textContent = `${s.file} — page ${s.page}`;
+            sourcesEl.appendChild(li);
+          });
+        }
+      } catch (err) {
+        answerEl.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
