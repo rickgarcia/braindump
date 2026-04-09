@@ -19,3 +19,7 @@ ingestion:
 
 retrieval:
   top_k: 5
+  vector_candidate_k: 20
+  rrf_k: 60
+  bm25_k1: 1.5
+  bm25_b: 0.75
